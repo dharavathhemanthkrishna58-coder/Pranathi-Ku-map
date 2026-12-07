@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KU Campus360</title>
+<style>
+:root{--navy:#142d4e;--blue:#245da8;--light:#eaf2ff;--bg:#f5f7fb;--line:#e7ebf0;--muted:#667085}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#1d2939}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{height:65px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:10}
+.brand{font-size:20px;font-weight:bold;color:var(--navy)}
+.brand small{display:block;font-size:11px;color:var(--muted);font-weight:normal}
+.btn{border:0;background:var(--blue);color:white;padding:11px 16px;border-radius:9px;font-weight:bold}
+.secondary{background:var(--light);color:var(--navy)}
+.shell{display:flex;min-height:calc(100vh - 65px)}
+aside{width:230px;background:white;border-right:1px solid var(--line);padding:20px 12px;flex-shrink:0}
+.nav{display:block;width:100%;text-align:left;border:0;background:none;padding:13px;border-radius:9px;color:#475467;margin:3px 0;font-weight:bold}
+.nav:hover,.nav.active{background:var(--light);color:var(--blue)}
+main{padding:28px;width:100%;max-width:1200px;margin:auto;min-width:0}
+h1{font-size:30px;color:var(--navy);margin:0 0 10px}
+h2,h3{color:var(--navy)}
+.muted{color:var(--muted);line-height:1.6}
+.hero{padding:35px;border-radius:18px;background:linear-gradient(120deg,#142d4e,#3476b9);color:white;margin-bottom:25px}
+.hero h1{color:white;font-size:clamp(28px,5vw,44px)}
+.hero p{color:#e3edfa}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.feature{cursor:pointer;transition:.2s}
+.feature:hover{transform:translateY(-3px);box-shadow:0 8px 25px #142d4e15}
+.feature-icon{font-size:25px;margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccd3dc;border-radius:9px;background:white}
+textarea{min-height:100px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.notice{padding:13px;background:var(--light);border-radius:9px;margin:15px 0;color:#31547c;font-size:13px;line-height:1.5}
+.map-search{display:flex;gap:8px;margin:18px 0}
+.map-search input{flex:1}
+iframe{width:100%;height:430px;border:0;border-radius:14px;background:#e5eaf0}
+.map-links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.map-links button{border:1px solid var(--line);background:white;padding:9px 12px;border-radius:20px;color:var(--navy)}
+.event{padding:13px 0;border-bottom:1px solid var(--line)}
+.event:last-child{border:0}
+.badge{display:inline-block;background:#e6f5ec;color:#175d3a;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:bold}
+.login-screen{min-height:calc(100vh - 65px);display:grid;place-items:center;padding:20px}
+.login-card{width:min(100%,460px);background:white;padding:28px;border-radius:18px;box-shadow:0 10px 35px #142d4e12}
+.hidden{display:none!important}
+#message{color:green;font-size:13px;margin-top:10px}
+.mobile-nav{display:none}
+footer{text-align:center;color:#98a2b3;font-size:12px;padding:25px}
+@media(max-width:800px){
+aside{display:none}
+main{padding:18px 14px}
+.grid{grid-template-columns:repeat(2,1fr)}
+.mobile-nav{display:flex;overflow:auto;gap:5px;background:white;padding:8px;position:sticky;top:65px;z-index:9}
+.mobile-nav .nav{white-space:nowrap;width:auto;padding:10px;font-size:12px}
+}
+@media(max-width:520px){
+.grid,.form-row{grid-template-columns:1fr}
+.hero{padding:23px}
+.map-search{flex-direction:column}
+iframe{height:380px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand">KU Campus360<small>Kakatiya University · Warangal</small></div>
+ <div>
+  <span id="userChip"></span>
+  <button class="btn" id="loginButton" onclick="showLogin()">Student Login</button>
+  <button class="btn secondary hidden" id="logoutButton" onclick="logout()">Logout</button>
+ </div>
+</header>
+
+<div id="mobileNav" class="mobile-nav hidden"></div>
+
+<section id="loginScreen" class="login-screen hidden">
+ <div class="login-card">
+  <h1>Welcome to Campus360</h1>
+  <p class="muted">Your campus, connected. Sign in to access student services.</p>
+  <form id="loginForm">
+   <label>Email or phone</label>
+   <input id="loginId" required placeholder="Enter email or phone">
+   <label>Password</label>
+   <input id="password" type="password" required placeholder="Enter password">
+   <label>Student ID</label>
+   <input id="studentId" placeholder="Enter student ID">
+   <label>Account type</label>
+   <select id="role">
+    <option value="student">Student</option>
+    <option value="admin">Administrator demo</option>
+   </select>
+   <div class="notice">This is a prototype login. It does not provide real authentication or secure accounts.</div>
+   <button class="btn" style="width:100%">Sign in</button>
+   <p id="loginError" style="color:red"></p>
+  </form>
+  <button class="btn secondary" onclick="openPage('map')">Explore campus map</button>
+ </div>
+</section>
+
+<div id="app" class="shell">
+ <aside id="sidebar"></aside>
+ <main><div id="content"></div></main>
+</div>
+
+<footer>KU Campus360 · Student Campus Portal · Prototype</footer>
+
+<script>
+const pages=[
+ {id:"home",name:"Overview",icon:"⌂",locked:true},
+ {id:"map",name:"Campus Map",icon:"🗺️"},
+ {id:"complaints",name:"Complaint Box",icon:"✉",locked:true},
+ {id:"lost",name:"Lost & Found",icon:"🔎",locked:true},
+ {id:"activities",name:"Activities",icon:"✦",locked:true},
+ {id:"hackathons",name:"Hackathons",icon:"💻",locked:true},
+ {id:"clubs",name:"Clubs",icon:"♧",locked:true},
+ {id:"announcements",name:"Announcements",icon:"📢",locked:true},
+ {id:"calendar",name:"University Calendar",icon:"📅",locked:true}
+];
+
+let currentUser=null;
+let activePage="map";
+let complaints=[];
+
+function navMarkup(){
+ return pages.map(p=>`<button class="nav ${activePage===p.id?'active':''}" onclick="openPage('${p.id}')">${p.icon} ${p.name}</button>`).join("");
+}
+
+function renderNav(){
+ document.getElementById("sidebar").innerHTML=
+ `<h3 style="padding-left:12px">Campus Menu</h3>${navMarkup()}`;
+ document.getElementById("mobileNav").innerHTML=navMarkup();
+}
+
+function showLogin(){
+ document.getElementById("loginScreen").classList.remove("hidden");
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("mobileNav").classList.add("hidden");
+ document.getElementById("loginButton").classList.add("hidden");
+}
+
+function enterApp(){
+ document.getElementById("loginScreen").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("mobileNav").classList.remove("hidden");
+ document.getElementById("loginButton").classList.add("hidden");
+ document.getElementById("logoutButton").classList.remove("hidden");
+ document.getElementById("userChip").textContent=currentUser.studentId+" ";
+ renderNav();
+ renderPage(activePage);
+}
+
+function logout(){
+ currentUser=null;
+ document.getElementById("logoutButton").classList.add("hidden");
+ document.getElementById("loginButton").classList.remove("hidden");
+ document.getElementById("userChip").textContent="";
+ activePage="map";
+ renderNav();
+ renderPage("map");
+}
+
+document.getElementById("loginForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const id=document.getElementById("loginId").value.trim();
+ const password=document.getElementById("password").value;
+ const studentId=document.getElementById("studentId").value.trim();
+ const role=document.getElementById("role").value;
+ if(!id||!password)return;
+ if(role==="student"&&!studentId){
+  document.getElementById("loginError").textContent="Student ID is required.";
+  return;
+ }
+ currentUser={id,studentId:studentId||"Staff",role};
+ activePage="home";
+ enterApp();
+});
+
+function openPage(id){
+ const page=pages.find(p=>p.id===id);
+ if(page.locked&&!currentUser){
+  activePage=id;
+  showLogin();
+  document.getElementById("loginError").textContent="Please sign in to access this section.";
+  return;
+ }
+ activePage=id;
+ renderNav();
+ renderPage(id);
+}
+
+function renderPage(id){
+ const c=document.getElementById("content");
+
+ if(id==="home"){
+ c.innerHTML=`
+ <section class="hero">
+  <h1>Everything on campus, in one place.</h1>
+  <p>Navigate buildings, discover opportunities and stay connected with Kakatiya University.</p>
+  <button class="btn secondary" onclick="openPage('map')">Explore Campus Map</button>
+  <button class="btn" onclick="openPage('calendar')">University Calendar</button>
+ </section>
+ <h2>Campus Services</h2>
+ <div class="grid">
+ ${pages.filter(p=>p.id!=="home").map(p=>`
+ <div class="card feature" onclick="openPage('${p.id}')">
+ <div class="feature-icon">${p.icon}</div>
+ <h3>${p.name}</h3>
+ <p class="muted">Explore ${p.name.toLowerCase()} services and information.</p>
+ </div>`).join("")}
+ </div>
+ <div class="card"><h2>Campus Highlights</h2>
+ <div class="event">Student Innovation Meetup · Upcoming</div>
+ <div class="event">Inter-college Hackathon · Upcoming</div>
+ <div class="event">University Sports Activities · Upcoming</div></div>`;
+ }
+
+ else if(id==="map"){
+ c.innerHTML=`
+ <h1>Explore KU Campus</h1>
+ <p class="muted">Search for campus locations or explore Kakatiya University on Google Maps.</p>
+ <div class="map-search">
+  <input id="mapSearch" placeholder="Search library, university, Warangal..." onkeydown="if(event.key==='Enter')searchMap()">
+  <button class="btn" onclick="searchMap()">Search</button>
+ </div>
+ <div class="map-links">
+  <button onclick="quickMap('Kakatiya University Administrative Building Warangal')">Administrative Block</button>
+  <button onclick="quickMap('Kakatiya University Central Library Warangal')">Central Library</button>
+  <button onclick="quickMap('Kakatiya University Science Block Warangal')">Science Block</button>
+  <button onclick="quickMap('Kakatiya University Auditorium Warangal')">Auditorium</button>
+  <button onclick="quickMap('Kakatiya University Sports Ground Warangal')">Sports Ground</button>
+ </div>
+ <iframe id="googleMap" loading="lazy" allowfullscreen
+ src="https://maps.google.com/maps?q=Kakatiya%20University%20Warangal&t=&z=15&ie=UTF8&iwloc=&output=embed"></iframe>
+ <div class="notice">Google Maps is embedded using its public map URL. Search results depend on Google's available place data. The map does not represent a verified indoor campus map.</div>
+ <button class="btn secondary" onclick="window.open('https://www.google.com/maps/search/?api=1&query=Kakatiya+University+Warangal','_blank')">Open in Google Maps ↗</button>`;
+ }
+
+ else if(id==="complaints"){
+ c.innerHTML=`
+ <h1>Student Complaint Box</h1>
+ <p class="muted">Submit campus issues and view your demo submissions.</p>
+ <div class="card">
+ <form onsubmit="submitComplaint(event)">
+ <label>Complaint title</label><input id="complaintTitle" required placeholder="Enter complaint">
+ <label>Category</label>
+ <select id="complaintCategory"><option>Facilities</option><option>Hostel</option><option>Library</option><option>Transport</option><option>Academic</option><option>Other</option></select>
+ <label>Description</label><textarea id="complaintDescription" required placeholder="Describe the issue"></textarea>
+ <button class="btn">Submit Complaint</button>
+ </form><p id="message"></p></div>
+ <h2>Your complaints</h2>
+ <div id="complaintList"></div>`;
+ renderComplaints();
+ }
+
+ else if(id==="lost"){
+ c.innerHTML=`
+ <h1>Lost & Found</h1><p class="muted">Report a lost item or something you found on campus.</p>
+ <div class="card"><form onsubmit="simpleSubmit(event,'lostMessage','Your demo report has been submitted!')">
+ <label>Report type</label><select><option>Lost item</option><option>Found item</option></select>
+ <label>Item name</label><input required placeholder="Example: ID card">
+ <label>Location</label><input required placeholder="Where was it lost or found?">
+ <label>Contact details</label><input required placeholder="Your contact">
+ <button class="btn">Submit Report</button></form><p id="lostMessage"></p></div>`;
+ }
+
+ else if(id==="activities"){
+ c.innerHTML=`
+ <h1>College Activities</h1><p class="muted">Discover events and student experiences.</p>
+ <div class="grid">
+ ${activity("🎭","Cultural Fest","Music, dance and cultural performances.","Culture")}
+ ${activity("🏆","Sports Meet","Inter-department sports competitions.","Sports")}
+ ${activity("🔬","Science Exhibition","Student projects and research displays.","Innovation")}
+ ${activity("🎤","Guest Lectures","Talks from invited professionals.","Learning")}
+ ${activity("🌱","Social Service","Community and environmental activities.","Community")}
+ ${activity("📸","Photography","Creative photography activities.","Arts")}
+ </div>`;
+ }
+
+ else if(id==="hackathons"){
+ c.innerHTML=`
+ <h1>Hackathons & Innovation</h1><p class="muted">Explore opportunities to build, learn and collaborate.</p>
+ <div class="grid">
+ ${activity("💻","Campus Hackathon","Build a working prototype with a team.","Hackathon")}
+ ${activity("🤖","AI Innovation Challenge","Create practical AI-powered solutions.","AI")}
+ ${activity("🌍","Social Impact Ideathon","Develop solutions for community problems.","Ideathon")}
+ ${activity("🚀","Startup Pitch","Present your startup idea.","Startup")}
+ </div>`;
+ }
+
+ else if(id==="clubs"){
+ c.innerHTML=`
+ <h1>Student Clubs</h1><p class="muted">Find your community and develop your skills.</p>
+ <div class="grid">
+ ${activity("💻","Coding Club","Programming and development.","Technology")}
+ ${activity("🔐","Cybersecurity Club","Ethical security learning and workshops.","Security")}
+ ${activity("🎨","Creative Club","Design, art and media.","Creative")}
+ ${activity("🏏","Sports Club","Sports and fitness activities.","Sports")}
+ ${activity("📚","Literary Club","Writing, reading and speaking.","Literature")}
+ ${activity("🌱","Environment Club","Sustainability and volunteering.","Community")}
+ </div>`;
+ }
+
+ else if(id==="announcements"){
+ c.innerHTML=`
+ <h1>Announcements</h1><p class="muted">Important campus updates.</p>
+ <div class="card">
+ <div class="event"><b>University Notifications</b><p class="muted">Check the official university website for current notifications.</p></div>
+ <div class="event"><b>Examination Updates</b><p class="muted">Refer to the examination branch for official timetables.</p></div>
+ <div class="event"><b>Student Club Applications</b><p class="muted">Check with your department for club announcements.</p></div>
+ <div class="event"><b>Campus Events</b><p class="muted">Stay connected with university event notices.</p></div>
+ </div>
+ <button class="btn" onclick="window.open('https://kakatiya.ac.in/','_blank')">Official KU Website ↗</button>`;
+ }
+
+ else if(id==="calendar"){
+ c.innerHTML=`
+ <h1>University Calendar</h1>
+ <p class="muted">A sample academic year overview. Confirm all dates through official KU notifications.</p>
+ <div class="notice">The following schedule is illustrative, not an official Kakatiya University timetable.</div>
+ <div class="grid">
+ ${activity("🎓","June – July","Admissions, orientation and semester registration.","Academic")}
+ ${activity("📖","August – September","Workshops, seminars and internal assessments.","Learning")}
+ ${activity("🏆","October","Sports meets and cultural programmes.","Events")}
+ ${activity("📝","November – December","Revision and semester examinations.","Exams")}
+ ${activity("📚","January – February","Next semester and guest lectures.","Academic")}
+ ${activity("🎯","March – May","Projects, practicals and examinations.","Year End")}
+ </div>
+ <div class="card"><h2>Important Reminders</h2>
+ <div class="event">Semester Registration — As announced</div>
+ <div class="event">Internal Assessments — As announced</div>
+ <div class="event">End Semester Examinations — As announced</div>
+ <div class="event">University Holidays — As announced</div></div>`;
+ }
+}
+
+function activity(icon,title,desc,tag){
+ return `<div class="card"><div class="feature-icon">${icon}</div><h3>${title}</h3><p class="muted">${desc}</p><span class="badge">${tag}</span></div>`;
+}
+
+function searchMap(){
+ const q=document.getElementById("mapSearch").value.trim();
+ if(!q)return;
+ document.getElementById("googleMap").src=
+ "https://maps.google.com/maps?q="+encodeURIComponent(q+" Kakatiya University Warangal")+"&t=&z=16&ie=UTF8&iwloc=&output=embed";
+}
+
+function quickMap(place){
+ document.getElementById("mapSearch").value=place;
+ searchMap();
+}
+
+function submitComplaint(e){
+ e.preventDefault();
+ complaints.unshift({
+ title:document.getElementById("complaintTitle").value,
+ category:document.getElementById("complaintCategory").value,
+ description:document.getElementById("complaintDescription").value,
+ status:"Received"
+ });
+ document.getElementById("message").textContent="Complaint submitted in this demo!";
+ e.target.reset();
+ renderComplaints();
+}
+
+function renderComplaints(){
+ const box=document.getElementById("complaintList");
+ if(!box)return;
+ box.innerHTML=complaints.length?complaints.map(x=>`
+ <div class="card"><b>${escapeHTML(x.title)}</b>
+ <p class="muted">${escapeHTML(x.category)} · ${escapeHTML(x.description)}</p>
+ <span class="badge">${x.status}</span></div>`).join(""):'<div class="card muted">No complaints submitted yet.</div>';
+}
+
+function simpleSubmit(e,id,message){
+ e.preventDefault();
+ document.getElementById(id).textContent=message;
+ e.target.reset();
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+// Initial public campus map
+renderNav();
+renderPage("map");
+</script>
+</body>
+</html>
